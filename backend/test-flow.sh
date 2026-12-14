@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Configuration
-API_URL="http://localhost:3000/api/v1"
+API_URL="http://hims-n-hjas.vercel.app/api/v1"
 TOKEN="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJkNWY5YTYyNS0wYmY2LTRkYjYtYjNkZS05NTRlMzVjMTFkMjAiLCJvcmdhbml6YXRpb25JZCI6IjAwMDAwMDAwLTAwMDAtMDAwMC0wMDAwLTAwMDAwMDAwMDAwMCIsImlhdCI6MTc5MDk3MTA0NiwiZXhwIjoxNzkxMDU3NDQ2fQ.ZdGU5RMC1jQUUKHWcC7iBaSfIwxVjCCt9uCnE3NBdz4"
 
 echo "----------------------------------------"

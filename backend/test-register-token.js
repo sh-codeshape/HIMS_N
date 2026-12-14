@@ -6,7 +6,7 @@ async function test() {
     
     // Create patient
     console.log("Creating patient...");
-    const pResp = await axios.post('http://localhost:3000/api/v1/patients', {
+    const pResp = await axios.post('http://hims-n-hjas.vercel.app/api/v1/patients', {
       first_name: "Test",
       last_name: "Patient",
       gender: "male",
@@ -28,7 +28,7 @@ async function test() {
       chief_complaint: "Headache"
     };
 
-    const tResp = await axios.post('http://localhost:3000/api/v1/opd/tokens', payload, {
+    const tResp = await axios.post('http://hims-n-hjas.vercel.app/api/v1/opd/tokens', payload, {
       headers: { Authorization: `Bearer ${token}` }
     });
     console.log(tResp.data);

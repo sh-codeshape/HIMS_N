@@ -464,7 +464,7 @@ Not present! Should include:
 - Database migration steps (`dbmate up`)
 - Seed data loading
 - Running `npm run dev`
-- Accessing frontend at http://localhost:3000
+- Accessing frontend at http://hims-n-hjas.vercel.app
 - Testing auth flow
 - Common troubleshooting
 
