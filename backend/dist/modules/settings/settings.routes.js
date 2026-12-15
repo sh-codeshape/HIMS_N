@@ -7,7 +7,8 @@ exports.settingsRoutes = void 0;
 const express_1 = require("express");
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const settings_controller_1 = require("./settings.controller");
-const JWT_SECRET = process.env.JWT_SECRET || 'super-secret-key';
+const config_1 = require("../../config");
+const JWT_SECRET = config_1.config.jwtSecret;
 /**
  * Optional authentication middleware:
  * Populates req.user if a valid token is provided, but allows public read if omitted.

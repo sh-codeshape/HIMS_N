@@ -9,11 +9,13 @@ const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const auth_repository_1 = require("./auth.repository");
 const AppError_1 = require("../../shared/errors/AppError");
 const database_1 = require("../../config/database");
-const JWT_SECRET = process.env.JWT_SECRET || 'super-secret-key';
-const JWT_EXPIRES_IN = '24h';
+const config_1 = require("../../config");
+const JWT_SECRET = config_1.config.jwtSecret;
+const JWT_EXPIRES_IN = config_1.config.jwtExpiresIn;
 class AuthService {
     async login(data) {
-        const user = await auth_repository_1.authRepository.findByUsername(data.username);
+        const username = data.username.trim();
+        const user = await auth_repository_1.authRepository.findByUsername(username);
         if (!user || !user.is_active) {
             throw new AppError_1.UnauthorizedError('Invalid credentials or inactive user');
         }

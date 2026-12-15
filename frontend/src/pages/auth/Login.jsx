@@ -96,10 +96,18 @@ export default function Login() {
       const redirectTo = location.state?.from?.pathname || "/dashboard";
       navigate(redirectTo, { replace: true });
     } catch (err) {
-      if (err?.response?.status === 401) {
+      if (err?.code === "ECONNABORTED") {
+        toast.error("Server took too long to respond (Render may be waking up). Please try again.");
+      } else if (!err?.response) {
+        toast.error(
+          err?.message && err.message !== "Network Error"
+            ? err.message
+            : "Unable to reach server (network or CORS issue). Please verify backend is live and CORS is configured."
+        );
+      } else if (err?.response?.status === 401) {
         toast.error(err?.response?.data?.error?.message || "Invalid credentials.");
-      } else if (err?.response?.data?.error?.message) {
-        toast.error(err.response.data.error.message);
+      } else if (err?.response?.data?.error?.message || err?.response?.data?.message) {
+        toast.error(err.response.data.error?.message || err.response.data.message);
       } else {
         toast.error("Login failed. Please try again.");
       }

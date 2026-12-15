@@ -6,7 +6,6 @@ import { logger } from './config/logger';
 
 export const app = express();
 
-app.use(helmet());
 const defaultAllowedOrigins = [
   'http://localhost:5173',
   'http://localhost:5174',
@@ -15,26 +14,44 @@ const defaultAllowedOrigins = [
   'https://hims-n-hjas.vercel.app',
 ];
 
+const normalizeOrigin = (value: string) =>
+  value.trim().replace(/^['"]|['"]$/g, '').replace(/\/+$/, '');
+
 const envOrigins = process.env.CORS_ORIGIN
-  ? process.env.CORS_ORIGIN.split(',').map((o) => o.trim().replace(/\/+$/, '')).filter(Boolean)
+  ? process.env.CORS_ORIGIN.split(',').map(normalizeOrigin).filter(Boolean)
   : [];
 
 const allowedOrigins = Array.from(new Set([...defaultAllowedOrigins, ...envOrigins]));
 
-app.use(cors({
+const isOriginAllowed = (origin: string) => {
+  const normalized = normalizeOrigin(origin);
+  return (
+    allowedOrigins.includes('*') ||
+    allowedOrigins.includes(normalized) ||
+    /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(normalized)
+  );
+};
+
+const corsOptions: cors.CorsOptions = {
   origin: (origin, callback) => {
-    if (!origin) return callback(null, true);
-    const normalized = origin.replace(/\/+$/, '');
-    if (
-      allowedOrigins.includes('*') ||
-      allowedOrigins.includes(normalized) ||
-      /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(normalized)
-    ) {
+    if (!origin || isOriginAllowed(origin)) {
       return callback(null, true);
     }
-    return callback(new Error(`Not allowed by CORS: ${origin}`));
+    logger.warn({ origin, allowedOrigins }, 'Blocked CORS request from disallowed origin');
+    const corsError: any = new Error(`Not allowed by CORS: ${origin}`);
+    corsError.statusCode = 403;
+    corsError.code = 'CORS_FORBIDDEN';
+    return callback(corsError);
   },
-  credentials: true
+  credentials: true,
+  methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
+  optionsSuccessStatus: 204,
+};
+
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
 }));
 app.use(express.json());
 

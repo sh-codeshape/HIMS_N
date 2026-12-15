@@ -6,7 +6,8 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.authenticate = void 0;
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const AppError_1 = require("../shared/errors/AppError");
-const JWT_SECRET = process.env.JWT_SECRET || 'super-secret-key';
+const config_1 = require("../config");
+const JWT_SECRET = config_1.config.jwtSecret;
 const authenticate = (req, res, next) => {
     const authHeader = req.headers.authorization;
     if (!authHeader || !authHeader.startsWith('Bearer ')) {

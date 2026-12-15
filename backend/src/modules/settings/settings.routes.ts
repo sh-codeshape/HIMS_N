@@ -3,8 +3,9 @@ import jwt from 'jsonwebtoken';
 import { SettingsController } from './settings.controller';
 import { authenticate } from '../../middleware/authenticate';
 import { authorize } from '../../middleware/authorize';
+import { config } from '../../config';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'super-secret-key';
+const JWT_SECRET = config.jwtSecret;
 
 /**
  * Optional authentication middleware:

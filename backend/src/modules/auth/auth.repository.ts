@@ -44,9 +44,9 @@ export class AuthRepository {
         u.is_active,
         u.is_superadmin
       FROM public.users u
-      WHERE u.username = $1 OR u.email = $1
+      WHERE LOWER(u.username) = LOWER($1) OR LOWER(u.email) = LOWER($1)
     `;
-    const result = await db.query(query, [username]);
+    const result = await db.query(query, [username.trim()]);
     return result.rows[0] || null;
   }
 

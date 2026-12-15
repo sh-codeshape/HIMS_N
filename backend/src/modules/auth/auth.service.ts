@@ -4,13 +4,15 @@ import { authRepository } from './auth.repository';
 import { LoginRequest, RegisterRequest } from './auth.schema';
 import { UnauthorizedError, ConflictError } from '../../shared/errors/AppError';
 import { db } from '../../config/database';
+import { config } from '../../config';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'super-secret-key';
-const JWT_EXPIRES_IN = '24h';
+const JWT_SECRET = config.jwtSecret;
+const JWT_EXPIRES_IN = config.jwtExpiresIn as jwt.SignOptions['expiresIn'];
 
 export class AuthService {
   async login(data: LoginRequest) {
-    const user = await authRepository.findByUsername(data.username);
+    const username = data.username.trim();
+    const user = await authRepository.findByUsername(username);
 
     if (!user || !user.is_active) {
       throw new UnauthorizedError('Invalid credentials or inactive user');

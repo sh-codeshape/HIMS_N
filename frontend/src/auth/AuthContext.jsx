@@ -9,8 +9,13 @@ const USER_KEY = "hims_user";
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
-    const raw = localStorage.getItem(USER_KEY);
-    return raw ? JSON.parse(raw) : null;
+    try {
+      const raw = localStorage.getItem(USER_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      localStorage.removeItem(USER_KEY);
+      return null;
+    }
   });
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY));
   const [loading, setLoading] = useState(true);
@@ -35,6 +40,9 @@ export function AuthProvider({ children }) {
   const login = async ({ role, username, password }) => {
     const data = await authService.login({ role, username, password });
     // Expected backend response: { token, user: { id, name, role, ... } }
+    if (!data?.token || !data?.user) {
+      throw new Error("Invalid login response from server. Please check API base URL.");
+    }
     setToken(data.token);
     setUser(data.user);
     localStorage.setItem(TOKEN_KEY, data.token);

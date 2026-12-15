@@ -10,7 +10,6 @@ const cors_1 = __importDefault(require("cors"));
 const helmet_1 = __importDefault(require("helmet"));
 const logger_1 = require("./config/logger");
 exports.app = (0, express_1.default)();
-exports.app.use((0, helmet_1.default)());
 const defaultAllowedOrigins = [
     'http://localhost:5173',
     'http://localhost:5174',
@@ -18,23 +17,36 @@ const defaultAllowedOrigins = [
     'https://hims-n-o9bv.vercel.app',
     'https://hims-n-hjas.vercel.app',
 ];
+const normalizeOrigin = (value) => value.trim().replace(/^['"]|['"]$/g, '').replace(/\/+$/, '');
 const envOrigins = process.env.CORS_ORIGIN
-    ? process.env.CORS_ORIGIN.split(',').map((o) => o.trim().replace(/\/+$/, '')).filter(Boolean)
+    ? process.env.CORS_ORIGIN.split(',').map(normalizeOrigin).filter(Boolean)
     : [];
 const allowedOrigins = Array.from(new Set([...defaultAllowedOrigins, ...envOrigins]));
-exports.app.use((0, cors_1.default)({
+const isOriginAllowed = (origin) => {
+    const normalized = normalizeOrigin(origin);
+    return (allowedOrigins.includes('*') ||
+        allowedOrigins.includes(normalized) ||
+        /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(normalized));
+};
+const corsOptions = {
     origin: (origin, callback) => {
-        if (!origin)
-            return callback(null, true);
-        const normalized = origin.replace(/\/+$/, '');
-        if (allowedOrigins.includes('*') ||
-            allowedOrigins.includes(normalized) ||
-            /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(normalized)) {
+        if (!origin || isOriginAllowed(origin)) {
             return callback(null, true);
         }
-        return callback(new Error(`Not allowed by CORS: ${origin}`));
+        logger_1.logger.warn({ origin, allowedOrigins }, 'Blocked CORS request from disallowed origin');
+        const corsError = new Error(`Not allowed by CORS: ${origin}`);
+        corsError.statusCode = 403;
+        corsError.code = 'CORS_FORBIDDEN';
+        return callback(corsError);
     },
-    credentials: true
+    credentials: true,
+    methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
+    optionsSuccessStatus: 204,
+};
+exports.app.use((0, cors_1.default)(corsOptions));
+exports.app.options('*', (0, cors_1.default)(corsOptions));
+exports.app.use((0, helmet_1.default)({
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
 }));
 exports.app.use(express_1.default.json());
 exports.app.use((req, res, next) => {

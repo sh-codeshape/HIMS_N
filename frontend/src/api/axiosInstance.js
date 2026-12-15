@@ -1,8 +1,15 @@
 import axios from "axios";
 import toast from "react-hot-toast";
 
-const BASE_URL =
-  (typeof import.meta !== "undefined" && import.meta.env?.VITE_API_BASE_URL) || "https://hims-n.onrender.com/api/v1";
+const rawBaseUrl =
+  (typeof import.meta !== "undefined" && import.meta.env?.VITE_API_BASE_URL) ||
+  "https://hims-n.onrender.com/api/v1";
+const trimmedBaseUrl = String(rawBaseUrl).trim().replace(/^['"]|['"]$/g, "").replace(/\/+$/, "");
+const BASE_URL = /\/api\/v\d+$/i.test(trimmedBaseUrl)
+  ? trimmedBaseUrl
+  : /\/api$/i.test(trimmedBaseUrl)
+    ? `${trimmedBaseUrl}/v1`
+    : `${trimmedBaseUrl}/api/v1`;
 const USE_COOKIE_AUTH = (typeof import.meta !== "undefined" && import.meta.env?.VITE_USE_COOKIE_AUTH === "true");
 
 const axiosInstance = axios.create({
@@ -58,7 +65,7 @@ axiosInstance.interceptors.response.use(
       (typeof data === "string" ? data : null);
 
     if (status === 401) {
-      if (!error.config.url.includes('/auth/login')) {
+      if (!error.config?.url?.includes('/auth/login')) {
         toast.error("Session expired. Please log in again.");
         localStorage.removeItem("hims_token");
         localStorage.removeItem("hims_user");
