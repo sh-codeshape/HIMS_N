@@ -4,12 +4,18 @@ exports.db = exports.getClient = exports.query = exports.pool = void 0;
 const pg_1 = require("pg");
 const index_1 = require("./index");
 const logger_1 = require("./logger");
+const isLocalDb = index_1.config.databaseUrl.includes('localhost') ||
+    index_1.config.databaseUrl.includes('127.0.0.1') ||
+    index_1.config.databaseUrl.includes('sslmode=disable');
 exports.pool = new pg_1.Pool({
     connectionString: index_1.config.databaseUrl,
+    ssl: isLocalDb ? false : { rejectUnauthorized: false },
+    max: 10,
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 10000,
 });
 exports.pool.on('error', (err) => {
     logger_1.logger.error({ err }, 'Unexpected error on idle client');
-    process.exit(-1);
 });
 // Try to parse the database URL to log where we are connecting (hiding the password)
 try {

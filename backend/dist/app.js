@@ -11,8 +11,29 @@ const helmet_1 = __importDefault(require("helmet"));
 const logger_1 = require("./config/logger");
 exports.app = (0, express_1.default)();
 exports.app.use((0, helmet_1.default)());
+const defaultAllowedOrigins = [
+    'http://localhost:5173',
+    'http://localhost:5174',
+    'http://localhost:5175',
+    'https://hims-n-o9bv.vercel.app',
+    'https://hims-n-hjas.vercel.app',
+];
+const envOrigins = process.env.CORS_ORIGIN
+    ? process.env.CORS_ORIGIN.split(',').map((o) => o.trim().replace(/\/+$/, '')).filter(Boolean)
+    : [];
+const allowedOrigins = Array.from(new Set([...defaultAllowedOrigins, ...envOrigins]));
 exports.app.use((0, cors_1.default)({
-    origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',') : ['http://localhost:5173', 'http://localhost:5174', 'http://localhost:5175'],
+    origin: (origin, callback) => {
+        if (!origin)
+            return callback(null, true);
+        const normalized = origin.replace(/\/+$/, '');
+        if (allowedOrigins.includes('*') ||
+            allowedOrigins.includes(normalized) ||
+            /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(normalized)) {
+            return callback(null, true);
+        }
+        return callback(new Error(`Not allowed by CORS: ${origin}`));
+    },
     credentials: true
 }));
 exports.app.use(express_1.default.json());

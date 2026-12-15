@@ -2,13 +2,21 @@ import { Pool } from 'pg';
 import { config } from './index';
 import { logger } from './logger';
 
+const isLocalDb =
+  config.databaseUrl.includes('localhost') ||
+  config.databaseUrl.includes('127.0.0.1') ||
+  config.databaseUrl.includes('sslmode=disable');
+
 export const pool = new Pool({
   connectionString: config.databaseUrl,
+  ssl: isLocalDb ? false : { rejectUnauthorized: false },
+  max: 10,
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: 10000,
 });
 
 pool.on('error', (err: Error) => {
   logger.error({ err }, 'Unexpected error on idle client');
-  process.exit(-1);
 });
 
 // Try to parse the database URL to log where we are connecting (hiding the password)

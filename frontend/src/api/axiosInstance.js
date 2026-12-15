@@ -2,7 +2,7 @@ import axios from "axios";
 import toast from "react-hot-toast";
 
 const BASE_URL =
-  (typeof import.meta !== "undefined" && import.meta.env?.VITE_API_BASE_URL) || "http://hims-n-hjas.vercel.app/api/v1";
+  (typeof import.meta !== "undefined" && import.meta.env?.VITE_API_BASE_URL) || "https://hims-n.onrender.com/api/v1";
 const USE_COOKIE_AUTH = (typeof import.meta !== "undefined" && import.meta.env?.VITE_USE_COOKIE_AUTH === "true");
 
 const axiosInstance = axios.create({
@@ -12,7 +12,7 @@ const axiosInstance = axios.create({
   // false — turning it on with a wildcard "*" CORS origin on the backend is
   // the #1 cause of CORS errors in production/Render deployments.
   withCredentials: USE_COOKIE_AUTH,
-  timeout: 20000,
+  timeout: 60000,
   headers: {
     "Content-Type": "application/json",
   },
