@@ -5,8 +5,8 @@ const isVercelHost =
   typeof window !== "undefined" && /\.vercel\.app$/i.test(window.location.hostname);
 const rawBaseUrl = isVercelHost
   ? "/api/v1"
-  : (typeof import.meta !== "undefined" && import.meta.env?.VITE_API_BASE_URL) ||
-    "https://hims-n.onrender.com/api/v1";
+  : (typeof import.meta !== "undefined" && import.meta.env?.VITE_API_URL) ||
+    "http://65.1.110.122:3000/api/v1";
 const trimmedBaseUrl = String(rawBaseUrl).trim().replace(/^['"]|['"]$/g, "").replace(/\/+$/, "");
 const BASE_URL = /\/api\/v\d+$/i.test(trimmedBaseUrl)
   ? trimmedBaseUrl
