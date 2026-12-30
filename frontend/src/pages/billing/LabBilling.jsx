@@ -757,9 +757,9 @@ export default function LabBilling() {
             <div className="lab-modal-body">
               <div className="lab-printable-voucher" id="lab-printable-receipt">
                 <div className="lab-voucher-header">
-                  <div className="lab-voucher-logo">K. G. Nanda Hospital</div>
+                  <div className="lab-voucher-logo">Narayan Multispeciality Hospital</div>
                   <div style={{ fontSize: 11, color: "#64748b" }}>
-                    Chandauli, Uttar Pradesh • Pathology & Diagnostics
+                    Akhri Bypass Road, Varanasi Uttar Pradesh 221106
                   </div>
                   <span className="lab-voucher-tag">PATHOLOGY LAB INVOICE</span>
                 </div>
