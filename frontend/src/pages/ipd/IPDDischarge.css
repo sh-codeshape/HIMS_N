@@ -1428,11 +1428,11 @@
 
 .ipd-print-modal-body-scroll {
   background: #f1f5f9;
-  padding: 24px;
+  padding: 20px;
   overflow-y: auto;
+  overflow-x: hidden;
   flex: 1;
-  display: flex;
-  justify-content: center;
+  display: block;
 }
 
 /* Printable Sheet Canvas */

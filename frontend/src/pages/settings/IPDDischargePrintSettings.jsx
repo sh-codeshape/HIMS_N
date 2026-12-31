@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useRef, useState, useCallback, useEffect } from "react";
 import UnifiedSlipSettingsTab from "./UnifiedSlipSettingsTab.jsx";
 import printEngine from "../../services/printEngine.js";
 import {
@@ -7,18 +7,61 @@ import {
 } from "./ipdDischargePrintConfig.js";
 
 export function IPDDischargePreview({ settings, data = SAMPLE_IPD_DISCHARGE }) {
+  const iframeRef = useRef(null);
+  const [iframeHeight, setIframeHeight] = useState(1100);
+
   const html = useMemo(() => {
     return printEngine.buildSlipHTML("ipd_discharge", data, settings, { isPreview: true });
   }, [settings, data]);
 
+  const syncHeight = useCallback(() => {
+    const iframe = iframeRef.current;
+    if (!iframe) return;
+    try {
+      const doc = iframe.contentDocument || iframe.contentWindow?.document;
+      if (!doc || !doc.body) return;
+      const bodyHeight = doc.body.scrollHeight || 0;
+      const docHeight = doc.documentElement?.scrollHeight || 0;
+      const nextHeight = Math.max(bodyHeight, docHeight, 900);
+      setIframeHeight(nextHeight);
+    } catch {
+      // ignore access errors
+    }
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(syncHeight, 150);
+    return () => clearTimeout(timer);
+  }, [html, syncHeight]);
+
   return (
-    <div className="w-full bg-slate-200/90 p-4 rounded-xl flex justify-center overflow-auto">
-      <div className="w-full max-w-[820px] bg-white rounded shadow-md border border-slate-300 overflow-hidden">
+    <div style={{ width: "100%", display: "flex", justifyContent: "center" }}>
+      <div
+        style={{
+          width: "100%",
+          maxWidth: "820px",
+          margin: "0 auto",
+          background: "#ffffff",
+          borderRadius: "8px",
+          border: "1px solid #cbd5e1",
+          boxShadow: "0 4px 16px rgba(15, 23, 42, 0.1)",
+          overflow: "hidden",
+        }}
+      >
         <iframe
+          ref={iframeRef}
           title="Discharge Preview"
           srcDoc={html}
-          className="w-full border-none"
-          style={{ height: "920px", background: "#ffffff" }}
+          onLoad={syncHeight}
+          scrolling="no"
+          style={{
+            display: "block",
+            width: "100%",
+            height: `${iframeHeight}px`,
+            border: "none",
+            background: "#ffffff",
+            overflow: "hidden",
+          }}
         />
       </div>
     </div>
