@@ -28,13 +28,41 @@ const axiosInstance = axios.create({
   },
 });
 
+const SENSITIVE_KEYS = new Set([
+  "password",
+  "currentpassword",
+  "newpassword",
+  "confirmpassword",
+  "token",
+  "accesstoken",
+  "refreshtoken",
+  "authorization",
+]);
+
+const redactBody = (data) => {
+  if (!data || typeof data !== "object") return undefined;
+  if (Array.isArray(data)) return `[Array(${data.length})]`;
+  const out = {};
+  for (const [k, v] of Object.entries(data)) {
+    out[k] = SENSITIVE_KEYS.has(k.toLowerCase()) ? "[REDACTED]" : v;
+  }
+  return out;
+};
+
 // ---- Request interceptor: attach token ----
 axiosInstance.interceptors.request.use(
   (config) => {
+    config.metadata = { startTime: Date.now() };
     const token = localStorage.getItem("hims_token");
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+    const method = (config.method || "GET").toUpperCase();
+    const fullUrl = `${config.baseURL || ""}${config.url || ""}`;
+    console.log(
+      `[API REQ] ${method} ${config.url || ""} -> ${fullUrl}`,
+      config.data ? redactBody(config.data) : ""
+    );
     return config;
   },
   (error) => Promise.reject(error),
@@ -42,8 +70,31 @@ axiosInstance.interceptors.request.use(
 
 // ---- Response interceptor: normalize errors ----
 axiosInstance.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    const durationMs = response.config?.metadata?.startTime
+      ? Date.now() - response.config.metadata.startTime
+      : 0;
+    const method = (response.config?.method || "GET").toUpperCase();
+    console.log(
+      `[API RES] ${method} ${response.config?.url || ""} | status=${response.status} (${durationMs}ms)`
+    );
+    return response;
+  },
   (error) => {
+    const durationMs = error.config?.metadata?.startTime
+      ? Date.now() - error.config.metadata.startTime
+      : 0;
+    const method = (error.config?.method || "GET").toUpperCase();
+    const statusLabel = error.response?.status ?? "NETWORK_ERROR";
+    const errMsg =
+      error.response?.data?.error?.message ||
+      error.response?.data?.message ||
+      error.message ||
+      "Request failed";
+    console.error(
+      `[API ERR] ${method} ${error.config?.url || ""} | status=${statusLabel} (${durationMs}ms) | ${errMsg}`
+    );
+
     if (!error.response) {
       // If the caller requested to handle or fallback quietly, don't show the error toast
       if (!error.config?.skipErrorToast) {
