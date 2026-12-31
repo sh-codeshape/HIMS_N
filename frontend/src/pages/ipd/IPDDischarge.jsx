@@ -1261,7 +1261,7 @@ export default function IPDDischarge() {
                   className="ipd-modal-body ipd-print-modal-body-scroll"
                   style={{ background: "#e2e8f0", padding: "16px", maxHeight: "75vh", overflowY: "auto" }}
                 >
-                  <div style={{ maxWidth: "800px", margin: "0 auto" }}>
+                  <div style={{ width: "100%", maxWidth: "800px", margin: "0 auto" }}>
                     <IPDDischargePreview
                       settings={dischargePrintSettings || DEFAULT_IPD_DISCHARGE_SETTINGS}
                       data={mappedPayload}

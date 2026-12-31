@@ -1418,7 +1418,7 @@ export default function IPDDischargeWorkflow({ admission, onBack }) {
                   flex: 1,
                 }}
               >
-                <div style={{ maxWidth: "800px", margin: "0 auto" }}>
+                <div style={{ width: "100%", maxWidth: "800px", margin: "0 auto" }}>
                   <IPDDischargePreview settings={activeSettings} data={payload} />
                 </div>
               </div>
