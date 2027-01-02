@@ -25,12 +25,24 @@ try {
 catch (e) {
     logger_1.logger.warn('Could not parse database URL for logging.');
 }
+const summarizeSql = (text) => {
+    const singleLine = String(text || '').replace(/\s+/g, ' ').trim();
+    return singleLine.length > 200 ? `${singleLine.slice(0, 200)}...[truncated]` : singleLine;
+};
 const query = async (text, params) => {
     const start = Date.now();
-    const res = await exports.pool.query(text, params);
-    const duration = Date.now() - start;
-    logger_1.logger.debug({ query: text, params, duration, rows: res.rowCount }, 'Executed query');
-    return res;
+    const paramCount = Array.isArray(params) ? params.length : 0;
+    try {
+        const res = await exports.pool.query(text, params);
+        const duration = Date.now() - start;
+        console.log(`[${new Date().toISOString()}] [DB ] ${summarizeSql(text)} (${duration}ms) | rows=${res.rowCount ?? 0} | params=${paramCount}`);
+        return res;
+    }
+    catch (err) {
+        const duration = Date.now() - start;
+        console.error(`[${new Date().toISOString()}] [DB ERR] ${summarizeSql(text)} (${duration}ms) | params=${paramCount} | code=${err?.code || 'UNKNOWN'} | message=${err?.message || 'Query failed'}`);
+        throw err;
+    }
 };
 exports.query = query;
 // Use this for transactions

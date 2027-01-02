@@ -457,6 +457,16 @@ export default function RegisterPatient() {
       }
       handleReset();
     } catch (err) {
+      const existingPatient = err?.response?.data?.error?.details?.existing_patient;
+      if (path && err?.response?.status === 409 && existingPatient?.uhid) {
+        const doctorParam = formData.doctor ? `&doctor=${encodeURIComponent(formData.doctor)}` : "";
+        const targetLabel = path === "/ipd/admission" ? "IPD Admission" : "OPD Registration";
+        showToast(`Existing patient found (UHID: ${existingPatient.uhid}). Proceeding to ${targetLabel}...`);
+        navigate(`${path}?uhid=${existingPatient.uhid}${doctorParam}`);
+        handleReset();
+        return;
+      }
+
       const serverMsg =
         err?.response?.data?.error?.message ||
         err?.response?.data?.message ||
