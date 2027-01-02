@@ -797,6 +797,9 @@ export default function RegistrationReportsTable({ patients: initialPatients = [
 
                 {/* Print Verification & Signatures Bar */}
                 <div className="rr-print-footer">
+                  <div className="rr-good-health">
+  Good Health
+</div>
                   <div className="rr-print-barcode-box">
                     <div className="rr-barcode-lines"></div>
                     <span className="rr-barcode-text">*{displayData.uhid}*</span>
